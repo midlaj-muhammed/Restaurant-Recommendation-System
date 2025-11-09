@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Find Your Perfect Restaurant - Restaurant Recommendation System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Welcome Section -->
+        <div class="text-center mb-5">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-utensils text-primary"></i> Find Your Perfect Restaurant
+            </h1>
+            <p class="lead text-muted">
+                Tell us your preferences and we'll recommend the best restaurants for you!
+            </p>
+        </div>
+
+        <!-- Error Message -->
+        {% if error %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>{{ error }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+
+        <!-- Preference Form -->
+        <div class="card shadow-lg">
+            <div class="card-header bg-primary text-white">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-sliders-h me-2"></i>Your Preferences
+                </h3>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('recommend') }}" id="preferenceForm">
+                    <!-- Cuisine Selection -->
+                    <div class="mb-4">
+                        <label for="cuisines" class="form-label fw-bold">
+                            <i class="fas fa-utensils me-2"></i>Preferred Cuisines
+                        </label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="cuisines" 
+                               name="cuisines" 
+                               placeholder="e.g., Japanese, Italian, Pizza (comma-separated)"
+                               list="cuisineSuggestions">
+                        <datalist id="cuisineSuggestions">
+                            {% for cuisine in cuisines[:50] %}
+                            <option value="{{ cuisine }}">
+                            {% endfor %}
+                        </datalist>
+                        <small class="form-text text-muted">
+                            Enter your preferred cuisines separated by commas. Leave empty for no preference.
+                        </small>
+                    </div>
+
+                    <!-- Price Range -->
+                    <div class="mb-4">
+                        <label for="price_range" class="form-label fw-bold">
+                            <i class="fas fa-dollar-sign me-2"></i>Price Range
+                        </label>
+                        <div class="d-flex align-items-center">
+                            <span class="me-3 text-muted">Budget</span>
+                            <input type="range" 
+                                   class="form-range flex-grow-1" 
+                                   id="price_range" 
+                                   name="price_range" 
+                                   min="1" 
+                                   max="4" 
+                                   value="2"
+                                   oninput="updatePriceDisplay(this.value)">
+                            <span class="ms-3 text-muted">Expensive</span>
+                        </div>
+                        <div class="text-center mt-2">
+                            <span id="priceDisplay" class="badge bg-primary fs-6">
+                                <span id="priceValue">2</span>/4 - 
+                                <span id="priceText">Moderate</span>
+                            </span>
+                        </div>
+                        <small class="form-text text-muted">
+                            Select your preferred price range (1 = Budget, 4 = Expensive)
+                        </small>
+                    </div>
+
+                    <!-- Features -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-star me-2"></i>Restaurant Features
+                        </label>
+                        <div class="form-check">
+                            <input class="form-check-input" 
+                                   type="checkbox" 
+                                   id="has_table_booking" 
+                                   name="has_table_booking">
+                            <label class="form-check-label" for="has_table_booking">
+                                <i class="fas fa-calendar-check me-1"></i>Table Booking Required
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" 
+                                   type="checkbox" 
+                                   id="has_online_delivery" 
+                                   name="has_online_delivery">
+                            <label class="form-check-label" for="has_online_delivery">
+                                <i class="fas fa-truck me-1"></i>Online Delivery Required
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Minimum Rating -->
+                    <div class="mb-4">
+                        <label for="min_rating" class="form-label fw-bold">
+                            <i class="fas fa-star me-2"></i>Minimum Rating
+                        </label>
+                        <div class="d-flex align-items-center">
+                            <span class="me-3 text-muted">0.0</span>
+                            <input type="range" 
+                                   class="form-range flex-grow-1" 
+                                   id="min_rating" 
+                                   name="min_rating" 
+                                   min="0" 
+                                   max="5" 
+                                   step="0.1" 
+                                   value="0"
+                                   oninput="updateRatingDisplay(this.value)">
+                            <span class="ms-3 text-muted">5.0</span>
+                        </div>
+                        <div class="text-center mt-2">
+                            <span id="ratingDisplay" class="badge bg-success fs-6">
+                                <i class="fas fa-star me-1"></i><span id="ratingValue">0.0</span>/5.0
+                            </span>
+                        </div>
+                        <small class="form-text text-muted">
+                            Set the minimum rating threshold for recommendations
+                        </small>
+                    </div>
+
+                    <!-- Number of Recommendations -->
+                    <div class="mb-4">
+                        <label for="top_n" class="form-label fw-bold">
+                            <i class="fas fa-list me-2"></i>Number of Recommendations
+                        </label>
+                        <input type="number" 
+                               class="form-control" 
+                               id="top_n" 
+                               name="top_n" 
+                               min="1" 
+                               max="50" 
+                               value="10">
+                        <small class="form-text text-muted">
+                            How many recommendations would you like? (1-50)
+                        </small>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-search me-2"></i>Find Restaurants
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function updatePriceDisplay(value) {
+        const priceValue = document.getElementById('priceValue');
+        const priceText = document.getElementById('priceText');
+        priceValue.textContent = value;
+        
+        const priceLabels = {
+            '1': 'Budget',
+            '2': 'Moderate',
+            '3': 'Expensive',
+            '4': 'Very Expensive'
+        };
+        priceText.textContent = priceLabels[value] || 'Moderate';
+    }
+
+    function updateRatingDisplay(value) {
+        const ratingValue = document.getElementById('ratingValue');
+        ratingValue.textContent = parseFloat(value).toFixed(1);
+    }
+
+    // Initialize displays
+    document.addEventListener('DOMContentLoaded', function() {
+        updatePriceDisplay(document.getElementById('price_range').value);
+        updateRatingDisplay(document.getElementById('min_rating').value);
+    });
+</script>
+{% endblock %}
+
